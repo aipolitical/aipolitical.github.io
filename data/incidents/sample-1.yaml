@@ -1,0 +1,20 @@
+id: sample-1
+sample: true
+title: "[Fictional sample] Cloned voice of a mayoral candidate in automated calls"
+date: 2026-03-14
+country: XX
+type: deepfake
+status: confirmed
+summary: >-
+  This incident is invented to show how the database works. Voters in an
+  imaginary town received automated calls in which a synthetic copy of
+  Candidate A's voice announced that the candidate had withdrawn from the race.
+involved:
+  - Candidate A (fictional)
+technology:
+  - Voice cloning
+sources:
+  - url: https://example.org/sample-cloned-voice
+    archived_url: https://example.org/archive/sample-cloned-voice
+added: 2026-12-23
+updated: 2026-12-23

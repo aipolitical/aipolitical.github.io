@@ -1,0 +1,101 @@
+name: Publish incident
+
+# Only people with write access to the repository can run this.
+on:
+  workflow_dispatch:
+    inputs:
+      submission:
+        description: One source link from the submission (or its Tally submission ID)
+        required: true
+      title:
+        description: Public title (written or checked by you)
+        required: true
+      summary:
+        description: Public summary, at least 30 characters, in your own words
+        required: true
+      status:
+        description: How well the incident is established
+        type: choice
+        required: true
+        options:
+          - alleged
+          - confirmed
+          - disputed
+      involved:
+        description: 'Optional: people or organisations, separated by ;'
+      technology:
+        description: 'Optional: AI technology used, separated by ;'
+      date:
+        description: 'Optional correction: date as YYYY-MM-DD'
+      country:
+        description: 'Optional correction: country name or code'
+      type:
+        description: Optional correction of the type
+        type: choice
+        default: from submission
+        options:
+          - from submission
+          - deepfake
+          - disinformation-campaign
+          - bot-network
+          - surveillance
+          - chatbot-misinformation
+          - government-ai-use
+          - other
+      sources:
+        description: 'Optional correction: replacement source links, separated by spaces'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: publish-incident
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+
+      - name: Create the incident file
+        id: incident
+        env:
+          TALLY_API_KEY: ${{ secrets.TALLY_API_KEY }}
+          SUBMISSION: ${{ inputs.submission }}
+          TITLE: ${{ inputs.title }}
+          SUMMARY: ${{ inputs.summary }}
+          STATUS: ${{ inputs.status }}
+          INVOLVED: ${{ inputs.involved }}
+          TECHNOLOGY: ${{ inputs.technology }}
+          DATE: ${{ inputs.date }}
+          COUNTRY: ${{ inputs.country }}
+          TYPE: ${{ inputs.type }}
+          SOURCES: ${{ inputs.sources }}
+        run: |
+          TAKEN_IDS="$(git ls-remote --heads origin 'refs/heads/incident/*' | sed 's#.*refs/heads/incident/##')"
+          export TAKEN_IDS
+          node scripts/publish.mjs
+
+      - name: Validate all incident files
+        run: npm run validate
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.incident.outputs.id }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "incident/$ID"
+          git add "data/incidents/$ID.yaml"
+          git commit -m "Add incident $ID"
+          git push origin "incident/$ID"
+          gh pr create --base "$BASE" --head "incident/$ID" --title "Add incident $ID" --body-file "$RUNNER_TEMP/pr-body.md"

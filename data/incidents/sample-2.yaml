@@ -1,0 +1,20 @@
+id: sample-2
+sample: true
+title: "[Fictional sample] Network of automated accounts promoting a referendum claim"
+date: 2025-09-02
+country: XX
+type: bot-network
+status: alleged
+summary: >-
+  This incident is invented to show how the database works. Researchers at an
+  imaginary institute reported that several hundred accounts posted machine
+  written messages repeating the same false claim before a referendum.
+involved:
+  - Example Research Institute (fictional)
+technology:
+  - Large language model
+sources:
+  - url: https://example.org/sample-bot-network
+    archived_url: https://example.org/archive/sample-bot-network
+added: 2026-12-23
+updated: 2026-12-23

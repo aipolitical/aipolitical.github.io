@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { TYPES, STATUSES } from '../lib/schema.mjs';
+import { t } from '../i18n/index.js';
+import { site } from '../site.config.mjs';
+---
+
+<Base title={t.nav.about}>
+  <div class="prose">
+    <h1>About this database</h1>
+    <p>
+      The AI Political Incidents Database collects real events, from anywhere in the world, in which
+      artificial intelligence affected democracy or politics. It is meant for researchers,
+      journalists, civil society and anyone who wants to check what has happened.
+    </p>
+    <p>It is run by {site.operator}. Contact: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+
+    <h2>Inclusion criteria</h2>
+    <p>An incident is included when all of the following are true:</p>
+    <ul>
+      <li>An AI system played a material part, or there is a credible claim that it did.</li>
+      <li>
+        It affected, or was aimed at, elections, political figures or parties, public institutions,
+        public debate or civic rights.
+      </li>
+      <li>It is an event that happened, not a prediction or a hypothetical risk.</li>
+      <li>At least one credible public source describes it.</li>
+    </ul>
+    <p>
+      We do not include general opinion pieces, policy announcements without a concrete incident, or
+      clearly labelled satire that did not mislead anyone.
+    </p>
+    <h3>Types of incident</h3>
+    <ul>
+      {TYPES.map((type) => <li>{t.types[type]}</li>)}
+    </ul>
+
+    <h2>Verification method</h2>
+    <ol>
+      <li>A person reads every submission. Nothing is published automatically.</li>
+      <li>We open the sources and check that they support the account.</li>
+      <li>We look for independent reporting, official statements and responses from those named.</li>
+      <li>We write the summary ourselves and do not copy the submitter's text.</li>
+      <li>Where possible we save an archived copy of each source.</li>
+    </ol>
+    <p>Each entry has one of these labels. They describe the evidence, not anyone's legal guilt.</p>
+    <dl class="details">
+      {
+        STATUSES.map((status) => (
+          <>
+            <dt><span class={`badge ${status}`}>{t.statuses[status].label}</span></dt>
+            <dd>{t.statuses[status].description}</dd>
+          </>
+        ))
+      }
+    </dl>
+
+    <h2>Limitations</h2>
+    <p>
+      The database is not complete. Coverage depends on submissions, on the languages we can read and
+      on what has been reported publicly.
+    </p>
+
+    <h2>Funding disclosure</h2>
+    <p>{site.funding}</p>
+
+    <h2>Reuse</h2>
+    <p>
+      The data is available as <a href="/data/incidents.csv" download>CSV</a> and
+      <a href="/data/incidents.json" download>JSON</a> under
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit
+      “AI Political Incidents Database, {site.operator}” and link to this site.
+    </p>
+  </div>
+</Base>

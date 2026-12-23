@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import IncidentCard from '../../components/IncidentCard.astro';
+import { loadIncidents } from '../../lib/incidents.mjs';
+import { countryName } from '../../lib/countries.mjs';
+import { STATUSES, TYPES } from '../../lib/schema.mjs';
+import { t } from '../../i18n/index.js';
+
+const incidents = loadIncidents();
+const unique = (values) => [...new Set(values)];
+
+const filters = [
+  {
+    name: 'country',
+    label: t.fields.country,
+    options: unique(incidents.map((i) => i.country))
+      .map((code) => [code, countryName(code)])
+      .sort((a, b) => a[1].localeCompare(b[1])),
+  },
+  { name: 'type', label: t.fields.type, options: TYPES.map((key) => [key, t.types[key]]) },
+  { name: 'status', label: t.fields.status, options: STATUSES.map((key) => [key, t.statuses[key].label]) },
+  {
+    name: 'year',
+    label: t.fields.year,
+    options: unique(incidents.map((i) => i.date.slice(0, 4)))
+      .sort()
+      .reverse()
+      .map((year) => [year, year]),
+  },
+];
+---
+
+<Base title={t.list.title}>
+  <h1>{t.list.title}</h1>
+  {incidents.some((incident) => incident.sample) && <p class="notice">{t.sampleBanner}</p>}
+  <noscript><p>{t.list.noscript}</p></noscript>
+
+  <form id="filters" class="filters" role="search" hidden>
+    <label class="wide">
+      {t.list.search}
+      <input type="search" name="q" autocomplete="off" />
+    </label>
+    {
+      filters.map((filter) => (
+        <label>
+          {filter.label}
+          <select name={filter.name}>
+            <option value="">{t.list.any}</option>
+            {filter.options.map(([value, label]) => (
+              <option value={value}>{label}</option>
+            ))}
+          </select>
+        </label>
+      ))
+    }
+    <button type="reset" class="button secondary">{t.list.reset}</button>
+  </form>
+
+  <p id="count" aria-live="polite" data-template={t.list.count}></p>
+  <p id="none" hidden={incidents.length > 0}>{incidents.length ? t.list.none : t.home.empty}</p>
+  <ul id="results" class="cards">
+    {incidents.map((incident) => <IncidentCard incident={incident} />)}
+  </ul>
+
+  <p>
+    {t.home.download}: <a href="/data/incidents.csv" download>CSV</a> ·
+    <a href="/data/incidents.json" download>JSON</a>
+  </p>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filters')!;
+  const list = document.querySelector<HTMLUListElement>('#results')!;
+  const count = document.querySelector<HTMLElement>('#count')!;
+  const none = document.querySelector<HTMLElement>('#none')!;
+  const cards = [...list.querySelectorAll<HTMLElement>('.card')];
+  const names = ['country', 'type', 'status', 'year'];
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+  let pagefind: Promise<any> | undefined;
+
+  // Returns matching page URLs, best match first.
+  async function search(query: string): Promise<string[]> {
+    const path = '/pagefind/pagefind.js';
+    pagefind ??= import(/* @vite-ignore */ path).catch(() => null);
+    const engine = await pagefind;
+    if (!engine) {
+      const words = query.toLowerCase().split(/\s+/);
+      return cards
+        .filter((card) => words.every((word) => card.textContent!.toLowerCase().includes(word)))
+        .map((card) => card.dataset.url!);
+    }
+    const { results } = await engine.search(query);
+    const pages = await Promise.all(results.map((result: any) => result.data()));
+    return pages.map((page: any) => page.url);
+  }
+
+  let latest = 0;
+
+  async function apply() {
+    const run = ++latest;
+    const query = field('q').value.trim();
+    const matches = query ? await search(query) : null;
+    if (run !== latest) return;
+
+    const order = matches
+      ? [...cards].sort((a, b) => matches.indexOf(a.dataset.url!) - matches.indexOf(b.dataset.url!))
+      : cards;
+    let visible = 0;
+    for (const card of order) {
+      const show =
+        (!matches || matches.includes(card.dataset.url!)) &&
+        names.every((name) => !field(name).value || card.dataset[name] === field(name).value);
+      card.hidden = !show;
+      if (show) visible++;
+      list.append(card);
+    }
+    count.textContent = count.dataset
+      .template!.replace('{count}', String(visible))
+      .replace('{total}', String(cards.length));
+    none.hidden = visible > 0;
+
+    const params = new URLSearchParams();
+    for (const name of ['q', ...names]) {
+      if (field(name).value) params.set(name, field(name).value);
+    }
+    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+  }
+
+  const initial = new URLSearchParams(location.search);
+  for (const name of ['q', ...names]) field(name).value = initial.get(name) ?? '';
+
+  form.hidden = false;
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('reset', () => setTimeout(apply));
+  if (cards.length) apply();
+</script>

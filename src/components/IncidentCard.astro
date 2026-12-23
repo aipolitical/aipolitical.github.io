@@ -1,0 +1,25 @@
+---
+import { countryName } from '../lib/countries.mjs';
+import { formatDate, t } from '../i18n/index.js';
+
+const { incident, heading: Heading = 'h2' } = Astro.props;
+const url = `/incidents/${incident.id}/`;
+---
+
+<li
+  class="card"
+  data-url={url}
+  data-country={incident.country}
+  data-type={incident.type}
+  data-status={incident.status}
+  data-year={incident.date.slice(0, 4)}
+>
+  <Heading><a href={url}>{incident.title}</a></Heading>
+  <div class="meta">
+    <span class={`badge ${incident.status}`}>{t.statuses[incident.status].label}</span>
+    <time datetime={incident.date}>{formatDate(incident.date)}</time>
+    <span>{countryName(incident.country)}</span>
+    <span>{t.types[incident.type]}</span>
+  </div>
+  <p>{incident.summary.length > 220 ? `${incident.summary.slice(0, 217).trimEnd()}…` : incident.summary}</p>
+</li>

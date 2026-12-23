@@ -1,0 +1,20 @@
+id: sample-3
+sample: true
+title: "[Fictional sample] City chatbot gives the wrong election date"
+date: 2024-05-20
+country: XX
+type: chatbot-misinformation
+status: disputed
+summary: >-
+  This incident is invented to show how the database works. A resident said
+  that an imaginary city's chatbot gave the wrong date for a local election.
+  The city disputed the account and said its logs showed the correct date.
+involved:
+  - City of Exampleton (fictional)
+technology:
+  - Chatbot
+sources:
+  - url: https://example.org/sample-chatbot
+    archived_url: https://example.org/archive/sample-chatbot
+added: 2026-12-23
+updated: 2026-12-23

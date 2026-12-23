@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n/index.js';
+import { site } from '../site.config.mjs';
+
+const mail = `mailto:${site.contactEmail}`;
+---
+
+<Base title={t.nav.privacy}>
+  <div class="prose">
+    <h1>Privacy notice</h1>
+    <p>
+      The data controller is {site.operator}. Contact: <a href={mail}>{site.contactEmail}</a>.
+    </p>
+
+    <h2>Visiting the site</h2>
+    <p>
+      This site sets no cookies of its own and uses no analytics or tracking. It is hosted on GitHub
+      Pages, and GitHub logs visitors' IP addresses for security purposes. See the
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.
+    </p>
+
+    <h2>The submission form</h2>
+    <p>
+      The form is provided by Tally. Nothing is loaded from Tally on this site until you press the
+      button on the Submit page. Once loaded, Tally receives your IP address and browser details and
+      may set cookies or use similar storage. For spam protection the form may use Google reCAPTCHA,
+      which sends data about your browser and behaviour to Google. See the
+      <a href="https://tally.so/help/privacy-policy">Tally privacy policy</a> and the
+      <a href="https://policies.google.com/privacy">Google privacy policy</a>.
+    </p>
+    <ul>
+      <li>
+        <strong>What we receive:</strong> what you type into the form and, if you choose to give it,
+        your email address.
+      </li>
+      <li><strong>Why:</strong> to check and publish incidents, and to ask you follow-up questions.</li>
+      <li>
+        <strong>Legal basis:</strong> your consent, and our legitimate interest in documenting matters
+        of public interest.
+      </li>
+      <li>
+        <strong>What is published:</strong> checked facts and source links. We never publish your email
+        address or your original description.
+      </li>
+      <li>
+        <strong>How long we keep it:</strong> submissions, including email addresses, are deleted from
+        Tally within {site.retentionMonths} months.
+      </li>
+    </ul>
+
+    <h2>People named in incidents</h2>
+    <p>
+      Entries may name public figures, organisations or others involved in an event. We process this
+      information from public sources on the basis of our legitimate interest in informing the public
+      and supporting research.
+    </p>
+
+    <h2>Your rights</h2>
+    <p>
+      You may ask for access to your personal data, for it to be corrected or erased, or for its use
+      to be restricted. You may object to its use and withdraw consent. You also have the right to
+      complain to your data protection authority (in Poland, the President of the Personal Data
+      Protection Office, UODO).
+    </p>
+
+    <h2 id="corrections">Corrections and removal</h2>
+    <p>Email <a href={mail}>{site.contactEmail}</a> with:</p>
+    <ul>
+      <li>the incident ID or page address,</li>
+      <li>what is wrong or what should be removed, and why,</li>
+      <li>any evidence or sources that support your request.</li>
+    </ul>
+    <p>
+      We aim to reply within one month. While we check a serious objection we may mark the entry as
+      disputed or take it down.
+    </p>
+    <p>
+      The data is kept in a public version history on GitHub, and others may have copied it. Removing
+      an entry from the site does not automatically remove it from that history. Tell us if you also
+      need it removed from there.
+    </p>
+  </div>
+</Base>

@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n/index.js';
+---
+
+<Base title={t.notFound.title}>
+  <h1>{t.notFound.title}</h1>
+  <p>{t.notFound.text}</p>
+  <p><a href="/incidents/">{t.home.all}</a></p>
+</Base>

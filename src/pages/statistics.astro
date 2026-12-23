@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import BarChart from '../components/BarChart.astro';
+import { loadIncidents } from '../lib/incidents.mjs';
+import { countryName } from '../lib/countries.mjs';
+import { t } from '../i18n/index.js';
+
+const incidents = loadIncidents();
+
+function tally(keyOf, labelOf) {
+  const counts = new Map();
+  for (const incident of incidents) {
+    const key = keyOf(incident);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts].map(([key, count]) => ({ key, count, label: labelOf(key) }));
+}
+
+const byCount = (a, b) => b.count - a.count || a.label.localeCompare(b.label);
+const years = tally((i) => i.date.slice(0, 4), String).sort((a, b) => b.key.localeCompare(a.key));
+const countries = tally((i) => i.country, countryName).sort(byCount);
+const types = tally((i) => i.type, (key) => t.types[key]).sort(byCount);
+---
+
+<Base title={t.statistics.title}>
+  <h1>{t.statistics.title}</h1>
+  <p class="lead">{t.statistics.intro}</p>
+  {incidents.some((incident) => incident.sample) && <p class="notice">{t.sampleBanner}</p>}
+  {
+    incidents.length ? (
+      <>
+        <BarChart caption={t.statistics.byYear} label={t.fields.year} rows={years} param="year" />
+        <BarChart caption={t.statistics.byCountry} label={t.fields.country} rows={countries} param="country" />
+        <BarChart caption={t.statistics.byType} label={t.fields.type} rows={types} param="type" />
+      </>
+    ) : (
+      <p>{t.statistics.empty}</p>
+    )
+  }
+</Base>

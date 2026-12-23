@@ -1,0 +1,30 @@
+---
+import { t } from '../i18n/index.js';
+
+const { caption, label, rows, param } = Astro.props;
+const max = Math.max(...rows.map((row) => row.count));
+---
+
+<table class="chart">
+  <caption>{caption}</caption>
+  <thead>
+    <tr><th scope="col">{label}</th><th scope="col">{t.statistics.count}</th></tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <th scope="row">
+            <a href={`/incidents/?${param}=${row.key}`}>{row.label}</a>
+          </th>
+          <td>
+            <div class="bar-cell">
+              <span class="bar" style={`width: ${(row.count / max) * 85}%`} aria-hidden="true" />
+              {row.count}
+            </div>
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

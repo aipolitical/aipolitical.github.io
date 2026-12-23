@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadIncidents } from '../../lib/incidents.mjs';
+import { countryName } from '../../lib/countries.mjs';
+import { formatDate, t } from '../../i18n/index.js';
+import { site } from '../../site.config.mjs';
+
+export function getStaticPaths() {
+  return loadIncidents().map((incident) => ({ params: { id: incident.id }, props: { incident } }));
+}
+
+const { incident } = Astro.props;
+const mail = `mailto:${site.contactEmail}?subject=${encodeURIComponent(`Correction: ${incident.id}`)}`;
+---
+
+<Base title={incident.title} description={incident.summary.slice(0, 160)}>
+  <p><a href="/incidents/">{t.incident.back}</a></p>
+  <article class="prose" data-pagefind-body>
+    <h1>{incident.title}</h1>
+    {incident.sample && <p class="notice">{t.incident.sampleNotice}</p>}
+    <p class="meta">
+      <span class={`badge ${incident.status}`}>{t.statuses[incident.status].label}</span>
+      <span>{t.statuses[incident.status].description}</span>
+    </p>
+    <p class="summary">{incident.summary}</p>
+    <dl class="details">
+      <dt>{t.fields.date}</dt>
+      <dd><time datetime={incident.date}>{formatDate(incident.date)}</time></dd>
+      <dt>{t.fields.country}</dt>
+      <dd>{countryName(incident.country)}</dd>
+      <dt>{t.fields.type}</dt>
+      <dd>{t.types[incident.type]}</dd>
+      {
+        incident.involved.length > 0 && (
+          <>
+            <dt>{t.fields.involved}</dt>
+            <dd>{incident.involved.join(', ')}</dd>
+          </>
+        )
+      }
+      {
+        incident.technology.length > 0 && (
+          <>
+            <dt>{t.fields.technology}</dt>
+            <dd>{incident.technology.join(', ')}</dd>
+          </>
+        )
+      }
+      <dt>{t.fields.id}</dt>
+      <dd>{incident.id}</dd>
+      <dt>{t.fields.added}</dt>
+      <dd>{formatDate(incident.added)}</dd>
+      <dt>{t.fields.updated}</dt>
+      <dd>{formatDate(incident.updated)}</dd>
+    </dl>
+
+    <h2>{t.fields.sources}</h2>
+    <ol data-pagefind-ignore>
+      {
+        incident.sources.map((source) => (
+          <li>
+            <a href={source.url} rel="nofollow noopener noreferrer">{source.url}</a>
+            {source.archived_url && (
+              <>
+                {' '}
+                (<a href={source.archived_url} rel="nofollow noopener noreferrer">{t.fields.archived}</a>)
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </article>
+  <p><a href={mail}>{t.incident.correction}</a> · <a href="/privacy/#corrections">{t.footer.corrections}</a></p>
+</Base>

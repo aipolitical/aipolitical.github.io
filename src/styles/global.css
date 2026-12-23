@@ -1,0 +1,314 @@
+:root {
+  --navy: #0b1a33;
+  --blue: #075bb5;
+  --muted: #545b69;
+  --border: #d9dee7;
+  --soft: #f4f6fa;
+  color: var(--navy);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  overflow-wrap: break-word;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  width: min(64rem, 100% - 2rem);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -999rem;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 1;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  padding-block: 0.75rem;
+}
+
+.site-header .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand img {
+  display: block;
+}
+
+.site-header ul,
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-header nav a {
+  color: var(--navy);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.site-header nav a:hover,
+.site-header nav a[aria-current='page'] {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+main {
+  padding-block: 1.5rem 3rem;
+  min-height: 60vh;
+}
+
+.site-footer {
+  background: var(--soft);
+  border-top: 1px solid var(--border);
+  padding-block: 1rem;
+  font-size: 0.9rem;
+}
+
+.prose {
+  max-width: 44rem;
+}
+
+.lead {
+  font-size: 1.15rem;
+  color: var(--muted);
+  max-width: 44rem;
+}
+
+.button {
+  display: inline-block;
+  border: 2px solid var(--blue);
+  border-radius: 0.4rem;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1.1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.secondary {
+  background: #fff;
+  color: var(--blue);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.notice {
+  border-left: 4px solid #a86500;
+  background: #fff6e5;
+  padding: 0.6rem 1rem;
+}
+
+.cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+
+.card h2,
+.card h3 {
+  font-size: 1.15rem;
+  margin: 0 0 0.35rem;
+}
+
+.card p {
+  margin: 0.35rem 0 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.badge {
+  border-radius: 1rem;
+  padding: 0 0.6rem;
+  font-weight: 600;
+}
+
+.badge.confirmed {
+  background: #e2f3e6;
+  color: #155b2a;
+}
+
+.badge.alleged {
+  background: #fdf0d2;
+  color: #704800;
+}
+
+.badge.disputed {
+  background: #f1e5f7;
+  color: #5d2378;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  background: var(--soft);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.filters label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.filters .wide {
+  grid-column: 1 / -1;
+}
+
+.filters input,
+.filters select {
+  width: 100%;
+  font: inherit;
+  padding: 0.45rem;
+  border: 1px solid #838b9a;
+  border-radius: 0.35rem;
+  background: #fff;
+  color: inherit;
+}
+
+dl.details {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.4rem 1.25rem;
+}
+
+dl.details dt {
+  font-weight: 600;
+}
+
+dl.details dd {
+  margin: 0;
+}
+
+.summary {
+  white-space: pre-line;
+}
+
+.chart {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 2rem;
+}
+
+.chart caption {
+  text-align: left;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.chart th,
+.chart td {
+  text-align: left;
+  font-weight: 400;
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.chart th {
+  width: 40%;
+}
+
+.chart thead th {
+  font-weight: 600;
+}
+
+.chart .bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bar {
+  display: inline-block;
+  height: 0.9rem;
+  background: var(--blue);
+  border-radius: 0.2rem;
+}
+
+iframe.tally {
+  width: 100%;
+  height: 80rem;
+  border: 0;
+}
+
+@media (max-width: 34rem) {
+  dl.details {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  dl.details dd {
+    margin-bottom: 0.6rem;
+  }
+}

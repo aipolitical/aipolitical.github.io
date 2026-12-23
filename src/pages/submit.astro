@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n/index.js';
+import { site } from '../site.config.mjs';
+
+const formUrl = site.tallyFormId && `https://tally.so/r/${encodeURIComponent(site.tallyFormId)}`;
+const embedUrl =
+  site.tallyFormId &&
+  `https://tally.so/embed/${encodeURIComponent(site.tallyFormId)}?alignLeft=1&hideTitle=1`;
+---
+
+<Base title={t.submit.title}>
+  <div class="prose">
+    <h1>{t.submit.title}</h1>
+    <p class="lead">{t.submit.intro}</p>
+    <h2>{t.submit.tipsTitle}</h2>
+    <ul>
+      {t.submit.tips.map((tip) => <li>{tip}</li>)}
+    </ul>
+    <p><a href="/privacy/">{t.nav.privacy}</a></p>
+  </div>
+
+  {
+    site.tallyFormId ? (
+      <div id="form-box" data-src={embedUrl} data-title={t.submit.formTitle}>
+        <p class="prose">{t.submit.loadNotice}</p>
+        <p class="actions">
+          <button type="button" class="button" hidden>{t.submit.load}</button>
+          <a href={formUrl} rel="noopener noreferrer">{t.submit.openDirect}</a>
+        </p>
+      </div>
+    ) : (
+      <p class="notice">
+        {t.submit.closed} <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+      </p>
+    )
+  }
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>('#form-box');
+  const button = box?.querySelector('button');
+  if (box && button) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.className = 'tally';
+      frame.title = box.dataset.title!;
+      frame.src = box.dataset.src!;
+      box.replaceChildren(frame);
+      frame.focus();
+    });
+  }
+</script>
